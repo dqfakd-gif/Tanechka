@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С Новым годом, Татьяна! 🎄</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:Georgia,'Times New Roman',serif;color:#fff;
+    background:linear-gradient(160deg,#0b1d3a,#1b3a6b 60%,#3a1c5e);
+    display:flex;align-items:center;justify-content:center;overflow-x:hidden;text-align:center}
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .screen{position:relative;z-index:1;display:none;max-width:640px;padding:28px;animation:fade 1s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(2rem,7vw,3.4rem);margin-bottom:18px;text-shadow:0 0 20px rgba(255,220,120,.6)}
+  p{font-size:1.2rem;line-height:1.6;margin-bottom:16px}
+  .tree{font-size:4rem;margin-bottom:10px}
+  button{font-family:inherit;font-size:1.1rem;padding:13px 28px;margin:8px;border:none;border-radius:30px;
+    background:linear-gradient(135deg,#ffd76a,#ff9f43);color:#3a1c00;cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .2s}
+  button:hover{transform:scale(1.06)}
+  textarea{width:100%;height:150px;padding:14px;border-radius:14px;border:none;font-size:1.05rem;
+    font-family:inherit;resize:none;margin:12px 0;color:#222}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:5;display:none;
+    align-items:center;justify-content:center;padding:20px}
+  .modal.open{display:flex}
+  .box{background:#1d2f5a;border:2px solid #ffd76a;border-radius:20px;padding:26px;max-width:480px;width:100%;animation:fade .5s}
+  .letter{background:#fff8e7;color:#3a2a14;border-radius:14px;padding:24px;text-align:left;
+    box-shadow:0 8px 24px rgba(0,0,0,.4);margin:16px 0;line-height:1.7;white-space:pre-line}
+  .wish{background:rgba(255,255,255,.12);border-radius:16px;padding:20px;min-height:90px;
+    font-size:1.25rem;margin:14px 0}
+  #count{font-size:1.5rem;color:#ffd76a;margin:10px 0 18px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+
+<!-- Экран 1 -->
+<section class="screen active" id="s1">
+  <div class="tree">🎄</div>
+  <h1>Татьяна, с Новым годом! ✨</h1>
+  <p>Пусть в новом году рядом будут тёплые люди, сбываются самые смелые мечты,
+     а каждый день приносит хотя бы одну причину улыбнуться.</p>
+  <p>Для тебя приготовлен небольшой сюрприз…</p>
+  <button onclick="openModal()">Открыть подарок 🎁</button>
+</section>
+
+<!-- Экран 2 -->
+<section class="screen" id="s2">
+  <div class="tree">🎅</div>
+  <h1>Молодец, дедушке Морозу очень понравилось! 👏</h1>
+  <p>Он даже прослезился (чуть-чуть, борода намокла). Он оставил для тебя ещё кое-что…</p>
+  <button onclick="show('s3')">Что там дальше? ✉️</button>
+</section>
+
+<!-- Экран 3: письмо -->
+<section class="screen" id="s3">
+  <h1>Письмо для тебя 💌</h1>
+  <div class="letter" id="letter"></div>
+  <button onclick="show('s4')">Дальше 🎁</button>
+</section>
+
+<!-- Экран 4: пожелания и желание -->
+<section class="screen" id="s4">
+  <h1>Волшебные пожелания 🔮</h1>
+  <div class="wish" id="wish">Нажми на кнопку, чтобы получить пожелание</div>
+  <button onclick="nextWish()">Получить пожелание ✨</button>
+  <button onclick="show('s5')">К главному желанию 🌟</button>
+</section>
+
+<!-- Экран 5: курантов -->
+<section class="screen" id="s5">
+  <h1>Время загадать желание 🌟</h1>
+  <p>До Нового года осталось:</p>
+  <div id="count"></div>
+  <p>Закрой глаза, загадай самое заветное желание и нажми на кнопку.</p>
+  <button onclick="makeWish()">Я загадала! 🎆</button>
+</section>
+
+<!-- Окно со стишком -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h2>🎅 Дед Мороз просит стишок</h2>
+    <p style="font-size:1rem">Расскажи дедушке Морозу стихотворение. Можно своё, можно любимое.</p>
+    <textarea id="poem" placeholder="Напиши стишок здесь..."></textarea>
+    <button onclick="sendPoem()">Рассказать 🎤</button>
+  </div>
+</div>
+
+<script>
+/* ====== НАСТРОЙКИ: измени под себя ====== */
+const FROM = "Твоё имя";
+const LETTER = `Татьяна, ты очень дорогой мне человек.
+
+Хочется поблагодарить тебя за то, что ты есть: за твою доброту, тепло и то, как рядом с тобой становится легче и светлее.
+
+Пусть новый год подарит тебе здоровье, радость, любовь и исполнение всего, о чём ты мечтаешь. Ты этого заслуживаешь как никто другой.
+
+С Новым годом! 🎄
+— ${FROM}`;
+const WISHES = [
+  "Пусть этот год принесёт тебе столько радости, что не хватит места в календаре 📅",
+  "Желаю здоровья, сил и бодрого настроения каждое утро ☀️",
+  "Пусть рядом всегда будут люди, с которыми можно быть собой 🤍",
+  "Желаю, чтобы мечты сбывались даже быстрее, чем ты их загадываешь 🚀",
+  "Пусть в доме всегда будет уют, а на душе спокойствие 🕯️",
+  "Желаю приятных неожиданностей и добрых новостей 💌",
+  "Пусть всё, что ты задумала, получится с первого раза 🌟",
+  "Ты замечательная. Пусть год это подтвердит 💫"
+];
+/* ======================================= */
+
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  if(id==='s3') typeLetter();
+}
+function openModal(){ $('modal').classList.add('open'); }
+function sendPoem(){
+  if(!$('poem').value.trim()){ $('poem').placeholder="Дедушка Мороз ждёт хотя бы пару строчек 😉"; return; }
+  $('modal').classList.remove('open');
+  show('s2'); confetti();
+}
+function typeLetter(){
+  const el=$('letter'); el.textContent=''; let i=0;
+  (function t(){ if(i<LETTER.length){ el.textContent+=LETTER[i++]; setTimeout(t,28);} })();
+}
+let wi=0;
+function nextWish(){ $('wish').textContent=WISHES[wi++%WISHES.length]; }
+function makeWish(){
+  confetti(); confetti();
+  document.querySelector('#s5 p:last-of-type').textContent="Пусть обязательно сбудется! 🎆 С Новым годом, Татьяна!";
+}
+function tick(){
+  const now=new Date();
+  let ny=new Date(now.getFullYear()+1,0,1);
+  if(now.getMonth()===0 && now.getDate()===1) ny=new Date(now.getFullYear()+1,0,1);
+  const d=ny-now;
+  if(d<=0){ $('count').textContent="Ура, уже Новый год! 🎉"; return; }
+  const h=Math.floor(d/36e5), m=Math.floor(d%36e5/6e4), s=Math.floor(d%6e4/1e3);
+  $('count').textContent=`${Math.floor(h/24)} д ${h%24} ч ${m} мин ${s} сек`;
+}
+setInterval(tick,1000); tick();
+
+/* Снег */
+const cv=$('snow'), cx=cv.getContext('2d');
+let flakes=[];
+function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+resize(); addEventListener('resize',resize);
+for(let i=0;i<120;i++) flakes.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+  r:Math.random()*3+1,v:Math.random()*1+.4,d:Math.random()*2});
+let parts=[];
+function confetti(){
+  for(let i=0;i<150;i++) parts.push({x:innerWidth/2,y:innerHeight/2,
+    vx:(Math.random()-.5)*14,vy:Math.random()*-12-2,life:100+Math.random()*60,
+    c:`hsl(${Math.random()*360},90%,60%)`});
+}
+(function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle="rgba(255,255,255,.85)";
+  flakes.forEach(f=>{
+    f.y+=f.v; f.x+=Math.sin((f.y/50)+f.d);
+    if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;}
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill();
+  });
+  parts=parts.filter(p=>p.life-->0);
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.3; cx.fillStyle=p.c; cx.fillRect(p.x,p.y,6,9); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
